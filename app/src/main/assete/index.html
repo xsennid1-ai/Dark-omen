@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090b12">
+<title>Dark Omen – Android-Demo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090b12;color:#f1eadb;font-family:Georgia,serif}
+body{padding:10px;display:flex;justify-content:center}
+#app{width:min(720px,100%);background:#12161d;border:1px solid #806b48;border-radius:12px;padding:12px;box-shadow:0 12px 40px #000}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #5b4b34;padding:4px 2px 10px}
+h1{font-size:clamp(23px,7vw,34px);letter-spacing:2px;color:#dfbd78;margin:0}
+header small{font-size:11px;color:#aaa}
+.chapter{font-size:11px;color:#c5b18a;text-align:right}
+.scene{height:clamp(170px,34vh,270px);position:relative;overflow:hidden;margin:12px 0;border:1px solid #66563c;border-radius:8px;background:linear-gradient(#182331 0%,#39414a 55%,#161b1d 56%,#080b0c 100%)}
+.moon{position:absolute;right:13%;top:12%;width:48px;height:48px;border-radius:50%;background:#d9d2b7;box-shadow:0 0 30px #ddd6b477}
+.tower{position:absolute;left:12%;bottom:16%;width:70px;height:65%;background:#111820;clip-path:polygon(35% 0,65% 0,65% 15%,100% 30%,100% 100%,0 100%,0 30%,35% 15%)}
+.forest{position:absolute;right:0;bottom:0;width:58%;height:68%;background:#101816;clip-path:polygon(0 100%,8% 30%,18% 100%,28% 12%,43% 100%,57% 0,74% 100%,88% 25%,100% 100%)}
+.actor{position:absolute;bottom:7px;left:42%;font-size:clamp(52px,15vw,78px);filter:drop-shadow(0 5px 7px #000)}
+.enemy{position:absolute;right:12%;bottom:13px;font-size:clamp(48px,13vw,68px);filter:drop-shadow(0 0 12px #a33}
+.sceneText{position:absolute;bottom:5px;left:8px;right:8px;font-size:12px;text-shadow:0 2px 5px #000;color:#eee}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#1a2028;border:1px solid #554832;border-radius:8px;padding:10px;min-width:0}
+h2{font-size:16px;color:#dfbd78;margin:0 0 8px}
+.line{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin:4px 0}
+.bar{height:9px;background:#343434;border-radius:6px;overflow:hidden}.fill{height:100%;background:#a94349}.blue{background:#567fa6}
+.sub{font-size:11px;color:#aaa;margin:7px 0 0}
+#message{font-size:14px;line-height:1.45;min-height:60px;margin:0 0 8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:50px;border:1px solid #b18b50;border-radius:8px;background:linear-gradient(#493b29,#292117);color:#fff1d2;font: bold 14px Georgia;padding:10px 8px;touch-action:manipulation}
+button:active{transform:scale(.98);background:#66502f}button:disabled{opacity:.4}
+#ringBox{margin:10px 0;padding:12px;background:#0b0e13;border:1px solid #806b48;border-radius:8px}
+#track{height:28px;position:relative;background:linear-gradient(90deg,#642e30 0 35%,#55502a 35% 49%,#31583d 49% 65%,#55502a 65% 79%,#642e30 79%);border:1px solid #d5b66e;border-radius:4px;overflow:hidden}
+#target{position:absolute;left:49%;width:16%;top:0;bottom:0;border:2px solid #ffe29a;background:#fff2a633}
+#needle{position:absolute;left:0;top:-2px;bottom:-2px;width:4px;background:white;box-shadow:0 0 8px white}
+#hit{width:100%;margin-top:10px;background:linear-gradient(#7a4c30,#49281d);font-size:17px;min-height:58px}
+.hint{font-size:11px;color:#b9ae9a;margin:7px 0 0}
+footer{font-size:10px;color:#8f8a80;text-align:center;padding:10px 0 2px}
+@media(max-width:360px){.actions{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.card{padding:8px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><div><h1>DARK OMEN</h1><small>Yuris neues Abenteuer · Fan-Prototyp</small></div><div class="chapter">KAPITEL I<br>Das Dorf im Nebel</div></header>
+<div class="scene">
+ <div class="moon"></div><div class="tower"></div><div class="forest"></div>
+ <div class="actor" id="hero">🧥</div><div class="enemy" id="foe">👹</div>
+ <div class="sceneText" id="sceneText">Ein Schrei zerreißt die Stille des Dorfes …</div>
+</div>
+<div class="stats">
+ <section class="card"><h2>Yuri Hyuga</h2><div class="line"><span>LP</span><b id="hpText">120 / 120</b></div><div class="bar"><div class="fill" id="hpBar" style="width:100%"></div></div><div class="line" style="margin-top:8px"><span>SP</span><b id="spText">40 / 40</b></div><div class="bar"><div class="fill blue" id="spBar" style="width:100%"></div></div><p class="sub">Harmonixer · Nahkampf</p></section>
+ <section class="card"><h2 id="enemyName">Nebelghul</h2><div class="line"><span>Gegner-LP</span><b id="enemyHpText">85 / 85</b></div><div class="bar"><div class="fill" id="enemyBar" style="width:100%"></div></div><p class="sub" id="enemyDesc">Ein Wesen aus kaltem Nebel.</p></section>
+</div>
+<section id="ringBox" hidden>
+ <h2>Judgment Ring</h2><div id="track"><div id="target"></div><div id="needle"></div></div>
+ <button id="hit">JETZT TREFFEN!</button>
+ <p class="hint">Tippe, wenn der weiße Zeiger im goldenen Bereich ist.</p>
+</section>
+<section class="card" style="margin-top:10px">
+ <h2 id="actionTitle">Was tust du?</h2><p id="message">Yuri erreicht ein abgelegenes Dorf. Aus dem Nebel tritt eine Kreatur hervor. Der Kampf beginnt!</p>
+ <div class="actions" id="actions">
+  <button id="attack">Angreifen</button><button id="transform">Harmonixer-Form · 10 SP</button><button id="heal">Heiltrank · 2 übrig</button><button id="restart" hidden>Neu starten</button>
+ </div>
+</section>
+<footer>Demo 0.2 · Für Touchscreens optimiert · Am besten im Querformat spielen</footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let hp=120,sp=40,enemy=85,potions=2,transformed=false,turn='player',ring=null,raf=0,dead=false;
+function say(t){$('message').textContent=t}
+function update(){
+ $('hpText').textContent=hp+' / 120';$('spText').textContent=sp+' / 40';$('enemyHpText').textContent=Math.max(0,enemy)+' / 85';
+ $('hpBar').style.width=(hp/120*100)+'%';$('spBar').style.width=(sp/40*100)+'%';$('enemyBar').style.width=(Math.max(0,enemy)/85*100)+'%';
+ $('hero').textContent=transformed?'🐺':'🧥';$('foe').textContent=enemy<=0?'💨':'👹';
+ $('heal').textContent='Heiltrank · '+potions+' übrig';$('heal').disabled=potions===0||turn!=='player';
+ $('attack').disabled=turn!=='player';$('transform').disabled=turn!=='player'||sp<10||transformed;
+}
+function setButtonsEnd(text){$('attack').hidden=true;$('transform').hidden=true;$('heal').hidden=true;$('restart').hidden=false;say(text)}
+function finishWin(){turn='over';$('sceneText').textContent='Der Nebel lichtet sich. Etwas wartet im Wald …';setButtonsEnd('Der Nebelghul zerfällt zu Asche. Yuri spürt eine ältere Präsenz zwischen den Bäumen. Kapitel I – erster Kampf abgeschlossen!');}
+function enemyTurn(){
+ if(enemy<=0||dead)return;
+ const dmg=transformed?10:15;hp=Math.max(0,hp-dmg);
+ say('Der Nebelghul schlägt zurück! Yuri verliert '+dmg+' LP.');
+ if(transformed){sp=Math.min(40,sp+2);if(Math.random()<.25)transformed=false;}
+ update();turn='player';
+ if(hp<=0){dead=true;turn='over';setButtonsEnd('Yuri sinkt zu Boden … Das Demo ist vorbei.');return;}
+ update();
+}
+function afterPlayer(){update();if(enemy<=0){finishWin();return;}turn='enemy';update();setTimeout(enemyTurn,750);}
+function beginRing(kind){
+ if(turn!=='player'||ring||enemy<=0)return;
+ if(kind==='Formwechsel'&&sp<10){say('Nicht genug SP!');return;}
+ turn='ring';ring={kind,start:performance.now(),duration:2600};$('ringBox').hidden=false;$('hit').disabled=false;
+ say(kind==='Angriff'?'Der Ring läuft! Tippe im goldenen Trefferbereich.':'Yuri bündelt seine dämonische Kraft. Triff den Ring!');
+ function tick(now){if(!ring)return;let pct=Math.min(100,(now-ring.start)/ring.duration*100);$('needle').style.left=pct+'%';if(pct>=100){resolve(false);return;}raf=requestAnimationFrame(tick);}
+ raf=requestAnimationFrame(tick);update();
+}
+function resolve(tapped){
+ if(!ring)return;cancelAnimationFrame(raf);
+ const kind=ring.kind,pct=Math.min(100,(performance.now()-ring.start)/ring.duration*100),good=tapped&&pct>=49&&pct<=65;
+ ring=null;$('ringBox').hidden=true;
+ if(kind==='Angriff'){
+  let dmg=good?(transformed?34:24):(tapped?7:0);enemy-=dmg;
+  say(good?'Volltreffer! Yuri verursacht '+dmg+' Schaden.':dmg?'Streiftreffer: '+dmg+' Schaden.':'Yuri verfehlt!');
+ }else if(good){transformed=true;sp-=10;say('Die Bestie erwacht! Yuri verwandelt sich.');}
+ else say('Die Verwandlung misslingt.');
+ if(enemy<=0){update();finishWin();return;}afterPlayer();
+}
+$('attack').addEventListener('click',()=>beginRing('Angriff'));
+$('transform').addEventListener('click',()=>beginRing('Formwechsel'));
+$('heal').addEventListener('click',()=>{
+ if(turn!=='player'||potions<=0)return;potions--;hp=Math.min(120,hp+35);say('Yuri benutzt einen Heiltrank und gewinnt 35 LP zurück.');turn='enemy';update();setTimeout(enemyTurn,750);
+});
+$('hit').addEventListener('click',()=>resolve(true));
+$('restart').addEventListener('click',()=>{
+ hp=120;sp=40;enemy=85;potions=2;transformed=false;turn='player';ring=null;dead=false;
+ $('sceneText').textContent='Ein Schrei zerreißt die Stille des Dorfes …';
+ $('attack').hidden=false;$('transform').hidden=false;$('heal').hidden=false;$('restart').hidden=true;
+ $('ringBox').hidden=true;say('Yuri erreicht ein abgelegenes Dorf. Aus dem Nebel tritt eine Kreatur hervor. Der Kampf beginnt!');update();
+});
+update();
+})();
+</script>
+</body></html>
